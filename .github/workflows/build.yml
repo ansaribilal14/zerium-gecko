@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the rolling latest release as well as building'
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -74,6 +79,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish releases (rolling + stable, checksums, notes)
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
