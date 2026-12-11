@@ -1,9 +1,10 @@
 name: Refresh blocking rules
 
-# Regenerates the shield's rules.json + cosmetic.css from upstream
-# filter-list sources every Monday and pushes the result to main (which
-# triggers the build workflow — the rolling `latest` channel picks the
-# fresh rules up automatically). Deterministic: no diff, no commit.
+# Regenerates the shield's rules.json + cosmetic.css from upstream filter-list
+# sources every Monday, commits the result to main and then dispatches the build
+# explicitly. The build no longer publishes as a side effect of the push: the
+# rolling `latest` release only moves when someone dispatches it with publish on,
+# or on a version tag. Deterministic: no diff, no commit.
 
 on:
   schedule:
@@ -51,3 +52,8 @@ jobs:
             git commit -m "chore(rules): weekly filter-list refresh"
             git push
           fi
+
+      - name: Build with the refreshed rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" || true
