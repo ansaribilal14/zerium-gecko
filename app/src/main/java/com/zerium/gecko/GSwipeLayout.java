@@ -52,10 +52,6 @@ public class GSwipeLayout extends SwipeRefreshLayout {
         super(context, attrs);
     }
 
-    public GSwipeLayout(Context context, android.util.AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-    }
-
     public void setProbe(Probe p) {
         probe = p;
     }
