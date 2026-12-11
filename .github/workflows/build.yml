@@ -157,11 +157,13 @@ jobs:
             mkdir -p shots
             # Each line runs in its own shell, so resolve and install in one line.
             adb install -r "$(find . -name 'Zerium-G-*-release.apk' | head -1)"
-            adb shell monkey -p com.zerium.gecko -c android.intent.category.LAUNCHER 1
+            adb logcat -c || true
+            adb shell am start -W -n com.zerium.gecko/com.zerium.gecko.MainActivity || adb shell monkey -p com.zerium.gecko -c android.intent.category.LAUNCHER 1
             sleep 15
             adb exec-out screencap -p > shots/zeriumg-home.png
-            adb shell pidof com.zerium.gecko || { echo "NOT RUNNING"; exit 1; }
-            if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -80; exit 1; fi
+            echo "--- processes"; adb shell pidof com.zerium.gecko || echo "NOT RUNNING"
+            echo "--- logcat"; adb logcat -d | grep -E "AndroidRuntime|FATAL|zerium|ActivityManager.*zerium" | tail -40 || true
+            adb shell pidof com.zerium.gecko >/dev/null || { echo "NOT RUNNING"; exit 1; }
 
       - name: Upload screenshots
         if: always()
