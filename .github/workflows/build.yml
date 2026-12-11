@@ -40,16 +40,14 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
-            echo "Keystore decoded from repository secret."
-          else
-            keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/release.keystore" \
-              -storetype PKCS12 -alias zerium -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass zerium -keypass zerium \
-              -dname "CN=Zerium G, OU=Zerium, O=Zerium, C=US"
-            echo "WARNING: generated an ephemeral keystore. Set KEYSTORE_B64 for stable signatures."
+          # Never invent a key here. An APK signed with a throwaway keystore cannot be
+          # updated by the real one later, and the Play Store rejects it outright.
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::KEYSTORE_B64 is not set. Refusing to build a release signed with an ephemeral key."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
+          echo "Keystore decoded from repository secret."
 
       - name: Build APKs
         env:
@@ -60,6 +58,19 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug
+
+      - name: Verify the signing certificate
+        run: |
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          APK="$(find app/build/outputs/apk/release -name '*.apk' | head -1)"
+          "$BT/apksigner" verify --print-certs "$APK" > certs.txt
+          if grep -qi "cn=android debug" certs.txt; then
+            echo "::error::release APK is signed with the debug key"; exit 1
+          fi
+          WANT="$(echo "D6:CA:2A:ED:69:6C:F4:04:CA:13:AE:93:98:58:BD:A4:BE:3F:06:1B:B0:7C:F2:7A:D3:D7:A1:E6:03:F2:45:3C" | tr -d ':' | tr 'A-Z' 'a-z')"
+          GOT="$(grep -oiE 'certificate SHA-256 digest: [0-9a-f]+' certs.txt | head -1 | awk '{print tolower($NF)}')"
+          echo "want $WANT"; echo "got  $GOT"
+          [ "$WANT" = "$GOT" ] || { echo "::error::release APK is not signed with the Zerium G release key"; cat certs.txt; exit 1; }
 
       - name: Organize artifacts
         run: |
