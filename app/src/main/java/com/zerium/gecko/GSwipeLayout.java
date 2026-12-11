@@ -46,6 +46,16 @@ public class GSwipeLayout extends SwipeRefreshLayout {
         super(context);
     }
 
+    // LayoutInflater needs this constructor to build the view from XML. Without it the
+    // app throws NoSuchMethodException while inflating activity_main and dies on launch.
+    public GSwipeLayout(Context context, android.util.AttributeSet attrs) {
+        super(context, attrs);
+    }
+
+    public GSwipeLayout(Context context, android.util.AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+    }
+
     public void setProbe(Probe p) {
         probe = p;
     }
