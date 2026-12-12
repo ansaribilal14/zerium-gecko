@@ -1,0 +1,67 @@
+name: render diag (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    name: Does the release APK paint a page
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download the published v1.9.1 release APK
+        run: |
+          mkdir -p apk
+          curl -sSL -o apk/zg.apk https://github.com/ansaribilal14/zerium-gecko/releases/download/v1.9.1/Zerium-G-v1.9.1-release.apk
+          ls -la apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, launch, probe
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 1800
+          script: |
+            set -e
+            adb wait-for-device
+            mkdir -p shots
+            adb install -r apk/zg.apk
+            echo "=== network probe ==="
+            adb shell ping -c 2 -W 2 8.8.8.8 || echo "PING FAILED"
+            adb shell dumpsys connectivity | grep -iE "NetworkAgentInfo|Active default network" | head -5 || true
+            echo "=== launch ==="
+            adb logcat -c
+            adb shell am start -W -n com.zerium.gecko/.MainActivity
+            sleep 10
+            adb exec-out screencap -p > shots/t10.png
+            sleep 20
+            adb exec-out screencap -p > shots/t30.png
+            echo "=== resumed activity ==="
+            adb shell dumpsys activity activities | grep -i mResumedActivity || true
+            echo "=== data url intent ==="
+            adb shell am start -a android.intent.action.VIEW -d "data:text/html,<body style=background:%23fff><h1 style=font-size:72px>RENDER OK</h1></body>" -n com.zerium.gecko/.MainActivity || echo "VIEW intent refused"
+            sleep 10
+            adb exec-out screencap -p > shots/dataurl.png
+            echo "=== https intent ==="
+            adb shell am start -a android.intent.action.VIEW -d "https://example.com" -n com.zerium.gecko/.MainActivity || echo "VIEW intent refused"
+            sleep 20
+            adb exec-out screencap -p > shots/https.png
+            echo "=== engine log ==="
+            adb logcat -d > logcat.txt
+            grep -iE "gecko|moz|EGL|GLES|Failed to load|chromium|libxul" logcat.txt | tail -120 || true
+            adb shell pidof com.zerium.gecko || echo "NOT RUNNING"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zg-diag
+          path: |
+            shots/
+            logcat.txt
+          if-no-files-found: warn
