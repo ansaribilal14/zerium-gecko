@@ -37,20 +37,18 @@ jobs:
             adb shell am start -W -n com.zerium.gecko/.MainActivity
             sleep 20
             adb exec-out screencap -p > shots/1-first-launch.png
-            echo "=== 2. real page in a new tab ==="
+            echo "=== 2. bottom-bar home button, before any real page ==="
+            adb shell input tap 160 607
+            sleep 8
+            adb exec-out screencap -p > shots/2-home-cold.png
+            echo "=== 3. real page in a new tab ==="
             adb shell am start -a android.intent.action.VIEW -d "https://example.com" -n com.zerium.gecko/.MainActivity
             sleep 20
-            adb exec-out screencap -p > shots/2-real-page.png
-            echo "=== 3. app home button after a real page has painted ==="
-            adb shell input tap 33 60
+            adb exec-out screencap -p > shots/3-real-page.png
+            echo "=== 4. bottom-bar home button after a real page painted ==="
+            adb shell input tap 160 607
             sleep 8
-            adb exec-out screencap -p > shots/3-home-after-real.png
-            echo "=== 4. second cold launch (warm profile) ==="
-            adb shell am force-stop com.zerium.gecko
-            sleep 3
-            adb shell am start -W -n com.zerium.gecko/.MainActivity
-            sleep 20
-            adb exec-out screencap -p > shots/4-second-launch.png
+            adb exec-out screencap -p > shots/4-home-warm.png
             echo "=== logs ==="
             adb logcat -d > logcat.txt
             grep -E "PageStart|LocationChange|PageStop" logcat.txt | grep -oE "GeckoView:[A-Za-z]+ uri=(data:|https:|about:)[^,]{0,40}" | head -30 || true
