@@ -52,9 +52,11 @@ jobs:
       - name: Build APKs
         env:
           KEYSTORE_FILE: ${{ github.workspace }}/release.keystore
-          KEYSTORE_PASSWORD: zerium
+          # The keystore password lives in a repo secret now, not as a literal in this
+          # file. The value itself is unchanged; only its home moved.
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: zerium
-          KEY_PASSWORD: zerium
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug
