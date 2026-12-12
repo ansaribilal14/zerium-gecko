@@ -2028,7 +2028,15 @@ public class MainActivity extends AppCompatActivity implements ExtActionSupport.
         if (HOME_URL.equals(url)) {
             tab.url = HOME_URL;
             tab.title = getString(R.string.start_page);
-            tab.session.load(new GeckoSession.Loader().data(startPageHtml(), "text/html"));
+            // Serve the start page as base64. Handing the HTML to the engine as a
+            // plain data: URI truncated it at the first '#' — every hex colour in
+            // its CSS — so the start page loaded and painted nothing but white.
+            // base64 contains no '#', no '%' and no spaces, so the whole document
+            // reaches the renderer.
+            String b64 = android.util.Base64.encodeToString(
+                    startPageHtml().getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    android.util.Base64.NO_WRAP);
+            tab.session.loadUri("data:text/html;base64," + b64);
             updateChrome(tab);
             return;
         }
