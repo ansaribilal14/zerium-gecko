@@ -32,29 +32,28 @@ jobs:
             adb wait-for-device
             mkdir -p shots
             adb install -r apk/zg.apk
-            echo "=== network probe ==="
-            adb shell ping -c 2 -W 2 8.8.8.8 || echo "PING FAILED"
-            adb shell dumpsys connectivity | grep -iE "NetworkAgentInfo|Active default network" | head -5 || true
-            echo "=== launch ==="
             adb logcat -c
+            echo "=== 1. cold launch ==="
             adb shell am start -W -n com.zerium.gecko/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > shots/t10.png
             sleep 20
-            adb exec-out screencap -p > shots/t30.png
-            echo "=== resumed activity ==="
-            adb shell dumpsys activity activities | grep -i mResumedActivity || true
-            echo "=== data url intent ==="
-            adb shell am start -a android.intent.action.VIEW -d "data:text/html,<body style=background:%23fff><h1 style=font-size:72px>RENDER OK</h1></body>" -n com.zerium.gecko/.MainActivity || echo "VIEW intent refused"
-            sleep 10
-            adb exec-out screencap -p > shots/dataurl.png
-            echo "=== https intent ==="
-            adb shell am start -a android.intent.action.VIEW -d "https://example.com" -n com.zerium.gecko/.MainActivity || echo "VIEW intent refused"
+            adb exec-out screencap -p > shots/1-first-launch.png
+            echo "=== 2. real page in a new tab ==="
+            adb shell am start -a android.intent.action.VIEW -d "https://example.com" -n com.zerium.gecko/.MainActivity
             sleep 20
-            adb exec-out screencap -p > shots/https.png
-            echo "=== engine log ==="
+            adb exec-out screencap -p > shots/2-real-page.png
+            echo "=== 3. app home button after a real page has painted ==="
+            adb shell input tap 33 60
+            sleep 8
+            adb exec-out screencap -p > shots/3-home-after-real.png
+            echo "=== 4. second cold launch (warm profile) ==="
+            adb shell am force-stop com.zerium.gecko
+            sleep 3
+            adb shell am start -W -n com.zerium.gecko/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > shots/4-second-launch.png
+            echo "=== logs ==="
             adb logcat -d > logcat.txt
-            grep -iE "gecko|moz|EGL|GLES|Failed to load|chromium|libxul" logcat.txt | tail -120 || true
+            grep -E "PageStart|LocationChange|PageStop" logcat.txt | grep -oE "GeckoView:[A-Za-z]+ uri=(data:|https:|about:)[^,]{0,40}" | head -30 || true
             adb shell pidof com.zerium.gecko || echo "NOT RUNNING"
       - name: Upload evidence
         if: always()
