@@ -3,6 +3,10 @@ name: Build Zerium G
 on:
   push:
     branches: [ main ]
+    # A tag push is the only thing that publishes. Without this trigger the
+    # stable channel could only be released by a manual dispatch, which is
+    # exactly the churn that gets an account flagged.
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       publish:
