@@ -9,6 +9,11 @@ All notable changes to Zerium G are documented in this file (Keep a Changelog fo
 - Spaces follow-ups: per-space colored identities, per-space add-on presets documented at creation time.
 - Anti-adblock bypass port of Zerium Browser's engine (extension content-script + background webRequest), including the v1.13.0 hardening: bounded-descent wall discovery, ancestor walking from un-randomizable widget artifacts, structural-evidence floor, tamper-lowered removal bar.
 
+## [1.9.3] — 2026-12-31
+
+### Added
+- **In-app update prompt.** Once a day on launch, Zerium G fetches a static version manifest from `https://momoverse.cv/apps/zerium-gecko/latest.json` and, when it advertises a newer build, shows a dismissible dialog linking to the APK download. The request carries no identifiers, cookies, or device/version information and nothing is reported back — an update check, not telemetry (see `docs/PRIVACY.md`). Dismissing suppresses that version.
+
 ## [1.9.0] — 2026-11-03
 
 Address-bar correctness, native omnibox suggestions and a Chrome-style Normal/Private tab switcher. Gecko's native private sessions stay as they are — verified, not replaced.
