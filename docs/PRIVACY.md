@@ -2,7 +2,7 @@
 
 ## What Zerium G does and does not collect
 
-**Short version: nothing.** No accounts, no analytics, no crash reporting, no remote config. The app makes network calls for exactly these things: the pages you visit, downloads you start, search suggestions while you type on the start page, resolving a curated add-on to its signed package when you tap Add, and the add-on packages the engine downloads on your request. The blocking rules are bundled in the APK and refreshed only when you install an update (or rebuilt weekly in CI, which also only ships inside the APK).
+**Short version: nothing.** No accounts, no analytics, no crash reporting, no remote config. The app makes network calls for exactly these things: the pages you visit, downloads you start, search suggestions while you type on the start page, resolving a curated add-on to its signed package when you tap Add, the add-on packages the engine downloads on your request, and the update check (once a day on launch, a plain GET of the static manifest at `momoverse.cv/apps/zerium-gecko/latest.json` carrying no identifiers, query parameters, cookies, or device/version information — the User-Agent is the bare app name; it only learns whether a newer version exists and never reports anything back; dismissing the prompt suppresses that version). The blocking rules are bundled in the APK and refreshed only when you install an update (or rebuilt weekly in CI, which also only ships inside the APK).
 
 ## Blocking
 

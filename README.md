@@ -4,6 +4,8 @@
 
 GPL-3.0 · no accounts · no analytics · no telemetry.
 
+**Update check, not telemetry:** once a day on launch the app fetches a static version manifest from `momoverse.cv` (no identifiers, cookies, or device/version information) and, if a newer build exists, shows a dismissible prompt linking to the APK. Nothing is reported back. See [docs/PRIVACY.md](docs/PRIVACY.md).
+
 ## Why a second browser?
 
 Zerium Browser (the original) ships on the Android System WebView because it is small, fast and CI-buildable — but WebView hard-caps what a privacy browser can do. Zerium G moves to GeckoView to remove those caps entirely:

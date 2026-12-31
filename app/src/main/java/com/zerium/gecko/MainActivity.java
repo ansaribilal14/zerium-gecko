@@ -475,6 +475,8 @@ public class MainActivity extends AppCompatActivity implements ExtActionSupport.
 
         restoreSession();
         handleIntent(getIntent());
+        // Daily self-hosted update check (no identifiers; see UpdateChecker).
+        UpdateChecker.checkOnLaunch(this);
         pushShieldConfig();
     }
 
